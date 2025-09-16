@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación: Plan de Negocio para PYMES</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @keyframes flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+                text-shadow: 
+                    0 0 4px #fff,
+                    0 0 11px #fff,
+                    0 0 19px #fff,
+                    0 0 40px #0fa,
+                    0 0 80px #0fa,
+                    0 0 90px #0fa,
+                    0 0 100px #0fa,
+                    0 0 150px #0fa;
+            }
+            20%, 24%, 55% {        
+                text-shadow: none;
+            }
+        }
+        
+        .terminal-text {
+            font-family: 'Courier New', monospace;
+            background-color: #111;
+            color: #0f0;
+            border-radius: 5px;
+            padding: 1rem;
+            height: 300px;
+            overflow-y: auto;
+        }
+        
+        .typewriter {
+            overflow: hidden;
+            border-right: .15em solid #0f0;
+            white-space: nowrap;
+            margin: 0 auto;
+            letter-spacing: .15em;
+            animation: typing 3.5s steps(40, end), blink-caret .75s step-end infinite;
+        }
+        
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+        
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #0f0 }
+        }
+        
+        .puzzle-item {
+            transition: all 0.3s ease;
+        }
+        
+        .puzzle-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+        
+        .glow-text {
+            animation: flicker 3s infinite alternate;
+        }
+        
+        input[type="radio"]:focus + label {
+            outline: 2px solid #3b82f6;
+            border-radius: 4px;
+        }
+        
+        button:focus {
+            outline: 2px solid #3b82f6;
+            outline-offset: 2px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: #374151;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #10B981;
+            transition: width 0.5s ease;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .puzzle-nav {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #4B5563;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-dot.active {
+            background: #10B981;
+            transform: scale(1.2);
+        }
+        
+        .nav-dot.completed {
+            background: #3B82F6;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-6xl font-bold mb-4 glow-text">EVALUACIÓN: PLAN DE NEGOCIO PARA PYMES</h1>
+            <p class="text-xl text-gray-300">Responde correctamente las preguntas sobre conceptos, importancia y componentes</p>
+        </header>
+        
+        <div class="flex flex-col lg:flex-row gap-8">
+            <div class="lg:w-1/2 bg-gray-800 rounded-lg p-6 shadow-xl">
+                <div class="relative h-96 bg-black rounded-lg overflow-hidden mb-4 border-2 border-green-500">
+                    <div class="terminal-text" id="terminal">
+                        <p class="typewriter">Bienvenido al sistema de evaluación...</p>
+                        <p class="typewriter" style="animation-delay: 3.5s">Demuestra tus conocimientos sobre Plan de Negocio.</p>
+                        <p class="typewriter" style="animation-delay: 7s">Tu misión es resolver 10 preguntas sobre conceptos clave.</p>
+                        <p class="typewriter" style="animation-delay: 10.5s">Cada respuesta correcta te dará acceso a un código.</p>
+                        <p class="typewriter" style="animation-delay: 14s">¡Buena suerte!</p>
+                    </div>
+                    
+                    <div class="absolute bottom-0 left-0 right-0 bg-gray-900 p-3 border-t-2 border-green-500">
+                        <h3 class="text-green-400 mb-2">Códigos obtenidos:</h3>
+                        <div class="flex gap-2" id="inventory">
+                            <!-- Los códigos se agregarán aquí dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-700 p-4 rounded-lg flex justify-between items-center">
+                    <div class="flex-1 mr-4">
+                        <span class="text-gray-400">Tiempo restante:</span>
+                        <span id="timer" class="text-2xl font-mono ml-2">20:00</span>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between text-sm text-gray-400 mb-1">
+                            <span>Progreso</span>
+                            <span id="progress-text">0/10</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <button id="hint-btn" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg flex items-center gap-2">
+                        <i class="fas fa-lightbulb"></i> Pista
+                    </button>
+                </div>
+            </div>
+            
+            <div class="lg:w-1/2">
+                <div class="puzzle-nav" id="puzzleNav"></div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item fade-in" id="puzzle1">
+                    <h2 class="text-2xl font-bold mb-4 text-green-400 flex items-center gap-2">
+                        <i class="fas fa-question-circle"></i> Pregunta 1: Concepto de Plan de Negocio
+                    </h2>
+                    <p class="mb-4">¿Cuál es la definición más completa de un Plan de Negocio?</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle1" id="option1a" class="mr-2" value="A">
+                            <label for="option1a">Un documento opcional que describe parcialmente un proyecto empresarial</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle1" id="option1b" class="mr-2" value="B">
+                            <label for="option1b">Un documento integral que describe todos los aspectos de un proyecto empresarial</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle1" id="option1c" class="mr-2" value="C">
+                            <label for="option1c">Un trámite burocrático necesario para obtener licencias</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle1" id="option1d" class="mr-2" value="D">
+                            <label for="option1d">Un documento exclusivo para la búsqueda de financiamiento</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(1)">Enviar Respuesta</button>
+                    <p id="feedback1" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle2">
+                    <h2 class="text-2xl font-bold mb-4 text-blue-400 flex items-center gap-2">
+                        <i class="fas fa-robot"></i> Pregunta 2: Utilidad del Plan de Negocio
+                    </h2>
+                    <p class="mb-4">¿Cuál de los siguientes NO es un beneficio de elaborar un Plan de Negocio?</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle2" id="option2a" class="mr-2" value="A">
+                            <label for="option2a">Reflexión racional sobre todos los aspectos del proyecto</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle2" id="option2b" class="mr-2" value="B">
+                            <label for="option2b">Identificación de inconsistencias y oportunidades de mejora</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle2" id="option2c" class="mr-2" value="C">
+                            <label for="option2c">Garantía automática de éxito empresarial</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle2" id="option2d" class="mr-2" value="D">
+                            <label for="option2d">Herramienta clave para la búsqueda de financiamiento</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(2)">Enviar Respuesta</button>
+                    <p id="feedback2" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle3">
+                    <h2 class="text-2xl font-bold mb-4 text-purple-400 flex items-center gap-2">
+                        <i class="fas fa-code-branch"></i> Pregunta 3: Posturas extremas en planificación
+                    </h2>
+                    <p class="mb-4">¿Cuáles son las dos posturas extremas que se deben evitar en la planificación empresarial?</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle3" id="option3a" class="mr-2" value="A">
+                            <label for="option3a">Planificación estratégica y planificación operativa</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle3" id="option3b" class="mr-2" value="B">
+                            <label for="option3b">Anti-planificación y planificación excesiva</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle3" id="option3c" class="mr-2" value="C">
+                            <label for="option3c">Planificación a corto plazo y planificación a largo plazo</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle3" id="option3d" class="mr-2" value="D">
+                            <label for="option3d">Planificación interna y planificación externa</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(3)">Enviar Respuesta</button>
+                    <p id="feedback3" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle4">
+                    <h2 class="text-2xl font-bold mb-4 text-yellow-400 flex items-center gap-2">
+                        <i class="fas fa-shield-alt"></i> Pregunta 4: Componentes principales
+                    </h2>
+                    <p class="mb-4">¿Cuál de los siguientes NO es un componente típico de un Plan de Negocio?</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle4" id="option4a" class="mr-2" value="A">
+                            <label for="option4a">Resumen ejecutivo</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle4" id="option4b" class="mr-2" value="B">
+                            <label for="option4b">Análisis de mercado y competencia</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle4" id="option4c" class="mr-2" value="C">
+                            <label for="option4c">Plan de marketing y ventas</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle4" id="option4d" class="mr-2" value="D">
+                            <label for="option4d">Horóscopo del fundador</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-yellow-600 hover:bg-yellow-700 px-4 py-2 rounded-lg text-gray-900" onclick="checkPuzzle(4)">Enviar Respuesta</button>
+                    <p id="feedback4" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle5">
+                    <h2 class="text-2xl font-bold mb-4 text-red-400 flex items-center gap-2">
+                        <i class="fas fa-user-secret"></i> Pregunta 5: Importancia del análisis FODA
+                    </h2>
+                    <p class="mb-4">En un Plan de Negocio, el análisis FODA se utiliza principalmente para:</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle5" id="option5a" class="mr-2" value="A">
+                            <label for="option5a">Identificar Fortalezas, Oportunidades, Debilidades y Amenazas del proyecto</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle5" id="option5b" class="mr-2" value="B">
+                            <label for="option5b">Calcular los flujos de caja operativos descontados</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle5" id="option5c" class="mr-2" value="C">
+                            <label for="option5c">Diseñar la estructura organizacional de la empresa</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle5" id="option5d" class="mr-2" value="D">
+                            <label for="option5d">Establecer los colores corporativos de la marca</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(5)">Enviar Respuesta</button>
+                    <p id="feedback5" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle6">
+                    <h2 class="text-2xl font-bold mb-4 text-indigo-400 flex items-center gap-2">
+                        <i class="fas fa-balance-scale"></i> Pregunta 6: Momento ideal para el Plan
+                    </h2>
+                    <p class="mb-4">¿Cuál es el momento ideal para elaborar un Plan de Negocio?</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle6" id="option6a" class="mr-2" value="A">
+                            <label for="option6a">Después de realizar todas las inversiones iniciales</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle6" id="option6b" class="mr-2" value="B">
+                            <label for="option6b">Antes de realizar desembolsos significativos</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle6" id="option6c" class="mr-2" value="C">
+                            <label for="option6c">Solo cuando se requiere financiamiento bancario</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle6" id="option6d" class="mr-2" value="D">
+                            <label for="option6d">Después del primer año de operaciones</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(6)">Enviar Respuesta</button>
+                    <p id="feedback6" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle7">
+                    <h2 class="text-2xl font-bold mb-4 text-pink-400 flex items-center gap-2">
+                        <i class="fas fa-hand-holding-usd"></i> Pregunta 7: Proyecciones financieras
+                    </h2>
+                    <p class="mb-4">¿Qué elemento NO suele incluirse en las proyecciones financieras de un Plan de Negocio?</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle7" id="option7a" class="mr-2" value="A">
+                            <label for="option7a">Flujo de caja proyectado</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle7" id="option7b" class="mr-2" value="B">
+                            <label for="option7b">Estado de resultados proyectado</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle7" id="option7c" class="mr-2" value="C">
+                            <label for="option7c">Balance general proyectado</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle7" id="option7d" class="mr-2" value="D">
+                            <label for="option7d">Horóscopo financiero basado en signos zodiacales</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-pink-600 hover:bg-pink-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(7)">Enviar Respuesta</button>
+                    <p id="feedback7" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle8">
+                    <h2 class="text-2xl font-bold mb-4 text-teal-400 flex items-center gap-2">
+                        <i class="fas fa-exclamation-triangle"></i> Pregunta 8: Análisis de mercado
+                    </h2>
+                    <p class="mb-4">El análisis de mercado en un Plan de Negocio debe incluir:</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle8" id="option8a" class="mr-2" value="A">
+                            <label for="option8a">Tamaño del mercado, tendencias y crecimiento</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle8" id="option8b" class="mr-2" value="B">
+                            <label for="option8b">Solo los precios de la competencia</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle8" id="option8c" class="mr-2" value="C">
+                            <label for="option8c">Exclusivamente datos demográficos básicos</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle8" id="option8d" class="mr-2" value="D">
+                            <label for="option8d">Las preferencias personales del fundador</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-teal-600 hover:bg-teal-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(8)">Enviar Respuesta</button>
+                    <p id="feedback8" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle9">
+                    <h2 class="text-2xl font-bold mb-4 text-orange-400 flex items-center gap-2">
+                        <i class="fas fa-code"></i> Pregunta 9: Plan de marketing
+                    </h2>
+                    <p class="mb-4">¿Cuál de estas es una estrategia de marketing comúnmente incluida en un Plan de Negocio?</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle9" id="option9a" class="mr-2" value="A">
+                            <label for="option9a">Segmentación de mercado y estrategia de posicionamiento</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle9" id="option9b" class="mr-2" value="B">
+                            <label for="option9b">La lista de amigos y familiares del emprendedor</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle9" id="option9c" class="mr-2" value="C">
+                            <label for="option9c">Los colores favoritos del equipo directivo</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle9" id="option9d" class="mr-2" value="D">
+                            <label for="option9d">Predicciones astrológicas para el lanzamiento</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-orange-600 hover:bg-orange-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(9)">Enviar Respuesta</button>
+                    <p id="feedback9" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle10">
+                    <h2 class="text-2xl font-bold mb-4 text-cyan-400 flex items-center gap-2">
+                        <i class="fas fa-users"></i> Pregunta 10: Actualización del Plan
+                    </h2>
+                    <p class="mb-4">¿Con qué frecuencia se recomienda actualizar un Plan de Negocio?</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle10" id="option10a" class="mr-2" value="A">
+                            <label for="option10a">Regularmente, para reflejar cambios en el mercado y el negocio</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle10" id="option10b" class="mr-2" value="B">
+                            <label for="option10b">Solo cuando hay un cambio de dueño</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle10" id="option10c" class="mr-2" value="C">
+                            <label for="option10c">Cada 10 años</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle10" id="option10d" class="mr-2" value="D">
+                            <label for="option10d">Nunca, ya que es un documento estático</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-cyan-600 hover:bg-cyan-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(10)">Enviar Respuesta</button>
+                    <p id="feedback10" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 puzzle-item hidden" id="finalPuzzle">
+                    <h2 class="text-2xl font-bold mb-4 text-red-400 flex items-center gap-2">
+                        <i class="fas fa-lock"></i> Desafío Final
+                    </h2>
+                    <p class="mb-4">Ingresa el código de 10 partes que has obtenido de resolver las preguntas anteriores:</p>
+                    
+                    <div class="grid grid-cols-5 gap-2 mb-4">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code1">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code2">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code3">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code4">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code5">
+                    </div>
+                    <div class="grid grid-cols-5 gap-2 mb-4">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code6">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code7">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code8">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code9">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code10">
+                    </div>
+                    
+                    <button class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg" onclick="checkFinalCode()">Validar Código</button>
+                    <p id="finalFeedback" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 text-center hidden" id="winScreen">
+                    <div class="text-6xl mb-4">🎉</div>
+                    <h2 class="text-3xl font-bold mb-4 text-green-400">¡Felicidades!</h2>
+                    <p class="mb-6">Has demostrado tus conocimientos en Plan de Negocio para PYMES.</p>
+                    <div class="mb-6 p-4 bg-gray-700 rounded-lg">
+                        <h3 class="text-xl font-bold mb-2">Tu puntuación:</h3>
+                        <div class="text-4xl font-bold text-green-400" id="ethicsScore">0/10</div>
+                        <p class="text-sm mt-2 text-gray-400">Basado en tus respuestas correctas y tiempo restante</p>
+                    </div>
+                    <p class="text-xl mb-6">Tiempo restante: <span id="finalTime" class="font-bold"></span></p>
+                    <button class="bg-green-600 hover:bg-green-700 px-6 py-3 rounded-lg text-lg" onclick="resetGame()">Intentar de nuevo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden" id="hintModal">
+        <div class="bg-gray-800 rounded-lg p-6 max-w-md w-full">
+            <h3 class="text-xl font-bold mb-4 text-yellow-400 flex items-center gap-2">
+                <i class="fas fa-lightbulb"></i> Pista
+            </h3>
+            <p id="hintText" class="mb-4">Revisa la definición de Plan de Negocio en la introducción del capítulo.</p>
+            <button class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-lg w-full" onclick="document.getElementById('hintModal').classList.add('hidden')">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        const gameState = {
+            currentPuzzle: 1,
+            totalPuzzles: 10,
+            codes: ['B', 'C', 'B', 'D', 'A', 'B', 'D', 'A', 'A', 'A'], // Correct answers for each puzzle
+            obtainedCodes: [], // Starting empty
+            timeLeft: 20 * 60, // 20 minutes in seconds
+            timerInterval: null,
+            completedPuzzles: 0,
+            score: 0,
+            correctAnswers: 0
+        };
+
+        // Hints for each puzzle
+        const hints = [
+            "Un Plan de Negocio es un documento integral que describe todos los aspectos de un proyecto empresarial.",
+            "El Plan de Negocio no garantiza automáticamente el éxito, pero sí ayuda a identificar riesgos y oportunidades.",
+            "Las dos posturas extremas son no planificar nada o planificar en exceso sin flexibilidad.",
+            "Los componentes típicos incluyen resumen ejecutivo, análisis de mercado, plan de marketing, estructura organizacional y proyecciones financieras.",
+            "El análisis FODA identifica Fortalezas, Oportunidades, Debilidades y Amenazas del proyecto.",
+            "El momento ideal es antes de realizar inversiones significativas para minimizar riesgos.",
+            "Las proyecciones financieras deben ser realistas e incluir flujos de caja, estados de resultados y balances generales.",
+            "El análisis de mercado debe estudiar tamaño, crecimiento, tendencias, competencia y clientes potenciales.",
+            "Un plan de marketing efectivo incluye segmentación, posicionamiento, estrategias de precio, plaza, producto y promoción.",
+            "Un Plan de Negocio debe actualizarse regularmente para reflejar cambios en el mercado y el negocio."
+        ];
+
+        // Start the timer when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            startTimer();
+            createNavigationDots();
+            updateProgress();
+            
+            // Initialize typewriter effect
+            setTimeout(() => {
+                document.getElementById('terminal').innerHTML += `
+                    <p>> Sistema inicializado. Primera pregunta cargada.</p>
+                    <p>> Objetivo: Resolver ${gameState.totalPuzzles} preguntas para generar el código final.</p>
+                `;
+            }, 17000);
+            
+            // Add event listener for hint button
+            document.getElementById('hint-btn').addEventListener('click', showHint);
+        });
+
+        // Create navigation dots
+        function createNavigationDots() {
+            const navContainer = document.getElementById('puzzleNav');
+            for (let i = 1; i <= gameState.totalPuzzles; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'nav-dot';
+                dot.id = `navDot${i}`;
+                if (i === 1) dot.classList.add('active');
+                dot.addEventListener('click', () => navigateToPuzzle(i));
+                navContainer.appendChild(dot);
+            }
+        }
+
+        // Navigate to specific puzzle
+        function navigateToPuzzle(puzzleNum) {
+            if (puzzleNum > gameState.completedPuzzles + 1) return;
+            
+            document.querySelectorAll('.puzzle-item').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`puzzle${puzzleNum}`).classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-dot').forEach(dot => dot.classList.remove('active'));
+            document.getElementById(`navDot${puzzleNum}`).classList.add('active');
+            
+            gameState.currentPuzzle = puzzleNum;
+        }
+
+        // Start the countdown timer
+        function startTimer() {
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeLeft--;
+                
+                const minutes = Math.floor(gameState.timeLeft / 60);
+                const seconds = gameState.timeLeft % 60;
+                
+                document.getElementById('timer').textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timerInterval);
+                    endGame(false);
+                }
+            }, 1000);
+        }
+
+        // Check puzzle answer
+        function checkPuzzle(puzzleNum) {
+            const selectedOption = document.querySelector(`input[name=puzzle${puzzleNum}]:checked`);
+            if (!selectedOption) {
+                showFeedback(puzzleNum, "Por favor selecciona una respuesta.", "text-red-400");
+                return;
+            }
+            
+            const isCorrect = selectedOption.value === gameState.codes[puzzleNum - 1];
+            
+            if (isCorrect) {
+                gameState.obtainedCodes[puzzleNum - 1] = gameState.codes[puzzleNum - 1];
+                gameState.completedPuzzles++;
+                gameState.correctAnswers++;
+                
+                showFeedback(puzzleNum, "¡Correcto! Has obtenido una parte del código.", "text-green-400");
+                updateProgress();
+                addCodeToInventory(puzzleNum);
+                
+                // Move to next puzzle or show final challenge
+                if (puzzleNum < gameState.totalPuzzles) {
+                    setTimeout(() => {
+                        navigateToPuzzle(puzzleNum + 1);
+                    }, 1500);
+                } else {
+                    setTimeout(() => {
+                        document.getElementById(`puzzle${puzzleNum}`).classList.add('hidden');
+                        document.getElementById('finalPuzzle').classList.remove('hidden');
+                    }, 1500);
+                }
+            } else {
+                showFeedback(puzzleNum, "Respuesta incorrecta. Intenta nuevamente.", "text-red-400");
+            }
+        }
+
+        // Show feedback for puzzle
+        function showFeedback(puzzleNum, message, colorClass) {
+            const feedbackElement = document.getElementById(`feedback${puzzleNum}`);
+            feedbackElement.textContent = message;
+            feedbackElement.className = `mt-2 ${colorClass}`;
+            feedbackElement.classList.remove('hidden');
+        }
+
+        // Update progress bar and text
+        function updateProgress() {
+            const progressPercent = (gameState.completedPuzzles / gameState.totalPuzzles) * 100;
+            document.getElementById('progress-fill').style.width = `${progressPercent}%`;
+            document.getElementById('progress-text').textContent = `${gameState.completedPuzzles}/${gameState.totalPuzzles}`;
+            
+            // Update navigation dots
+            for (let i = 1; i <= gameState.totalPuzzles; i++) {
+                const dot = document.getElementById(`navDot${i}`);
+                if (i <= gameState.completedPuzzles) {
+                    dot.classList.add('completed');
+                } else {
+                    dot.classList.remove('completed');
+                }
+            }
+        }
+
+        // Add code to inventory
+        function addCodeToInventory(puzzleNum) {
+            const inventory = document.getElementById('inventory');
+            const codeElement = document.createElement('div');
+            codeElement.className = 'bg-gray-700 border border-green-500 rounded-lg w-10 h-10 flex items-center justify-center font-bold text-green-400 floating';
+            codeElement.textContent = gameState.codes[puzzleNum - 1];
+            codeElement.id = `codeElement${puzzleNum}`;
+            inventory.appendChild(codeElement);
+            
+            // Add to terminal log
+            const terminal = document.getElementById('terminal');
+            terminal.innerHTML += `<p>> Código ${puzzleNum}/${gameState.totalPuzzles} obtenido: ${gameState.codes[puzzleNum - 1]}</p>`;
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        // Show hint for current puzzle
+        function showHint() {
+            document.getElementById('hintText').textContent = hints[gameState.currentPuzzle - 1];
+            document.getElementById('hintModal').classList.remove('hidden');
+        }
+
+        // Check final code
+        function checkFinalCode() {
+            let finalCode = '';
+            for (let i = 1; i <= 10; i++) {
+                const codeInput = document.getElementById(`code${i}`);
+                finalCode += codeInput.value.toUpperCase();
+            }
+            
+            const correctCode = gameState.codes.join('');
+            
+            if (finalCode === correctCode) {
+                endGame(true);
+            } else {
+                document.getElementById('finalFeedback').textContent = 'Código incorrecto. Verifica las respuestas.';
+                document.getElementById('finalFeedback').className = 'mt-2 text-red-400';
+                document.getElementById('finalFeedback').classList.remove('hidden');
+            }
+        }
+
+        // End the game
+        function endGame(isWin) {
+            clearInterval(gameState.timerInterval);
+            
+            if (isWin) {
+                // Calculate score based on correct answers and time left
+                const timeBonus = Math.floor(gameState.timeLeft / 60) * 5;
+                gameState.score = gameState.correctAnswers * 10 + timeBonus;
+                
+                document.getElementById('ethicsScore').textContent = `${gameState.score}/100`;
+                
+                const minutes = Math.floor(gameState.timeLeft / 60);
+                const seconds = gameState.timeLeft % 60;
+                document.getElementById('finalTime').textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                document.getElementById('finalPuzzle').classList.add('hidden');
+                document.getElementById('winScreen').classList.remove('hidden');
+                
+                // Add to terminal log
+                const terminal = document.getElementById('terminal');
+                terminal.innerHTML += `<p>> ¡Misión completada! Puntuación final: ${gameState.score}/100</p>`;
+                terminal.scrollTop = terminal.scrollHeight;
+            } else {
+                alert('¡Tiempo agotado! Puedes intentarlo de nuevo.');
+                resetGame();
+            }
+        }
+
+        // Reset the game
+        function resetGame() {
+            // Reset game state
+            gameState.currentPuzzle = 1;
+            gameState.obtainedCodes = [];
+            gameState.timeLeft = 20 * 60;
+            gameState.completedPuzzles = 0;
+            gameState.score = 0;
+            gameState.correctAnswers = 0;
+            
+            // Clear inventory
+            document.getElementById('inventory').innerHTML = '';
+            
+            // Reset progress
+            updateProgress();
+            
+            // Reset all inputs
+            document.querySelectorAll('input[type="radio"]').forEach(input => {
+                input.checked = false;
+            });
+            
+            for (let i = 1; i <= 10; i++) {
+                document.getElementById(`code${i}`).value = '';
+                document.getElementById(`feedback${i}`).classList.add('hidden');
+            }
+            
+            // Hide win screen and final puzzle, show first puzzle
+            document.getElementById('winScreen').classList.add('hidden');
+            document.getElementById('finalPuzzle').classList.add('hidden');
+            document.querySelectorAll('.puzzle-item').forEach(el => el.classList.add('hidden'));
+            document.getElementById('puzzle1').classList.remove('hidden');
+            
+            // Reset navigation
+            document.querySelectorAll('.nav-dot').forEach(dot => dot.classList.remove('active', 'completed'));
+            document.getElementById('navDot1').classList.add('active');
+            
+            // Reset terminal
+            document.getElementById('terminal').innerHTML = `
+                <p class="typewriter">Bienvenido al sistema de evaluación...</p>
+                <p class="typewriter" style="animation-delay: 3.5s">Demuestra tus conocimientos sobre Plan de Negocio.</p>
+                <p class="typewriter" style="animation-delay: 7s">Tu misión es resolver 10 preguntas sobre conceptos clave.</p>
+                <p class="typewriter" style="animation-delay: 10.5s">Cada respuesta correcta te dará acceso a un código.</p>
+                <p class="typewriter" style="animation-delay: 14s">¡Buena suerte!</p>
+            `;
+            
+            // Restart timer
+            setTimeout(() => {
+                document.getElementById('terminal').innerHTML += `
+                    <p>> Sistema inicializado. Primera pregunta cargada.</p>
+                    <p>> Objetivo: Resolver ${gameState.totalPuzzles} preguntas para generar el código final.</p>
+                `;
+            }, 17000);
+            
+            startTimer();
+        }
+    </script>
+</body>
+</html>
